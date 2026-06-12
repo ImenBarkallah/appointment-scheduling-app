@@ -7,11 +7,36 @@ function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   const resetForm = () => {
     setEmail("");
     setPassword("");
     setMessage("");
+    setEmailError("");
+  };
+
+  const validateEmail = (value) => {
+    if (!value) {
+      setEmailError("");
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(value)) {
+      setEmailError("Please enter a valid email address");
+    } else {
+      setEmailError("");
+    }
+  };
+
+  const handleEmailChange = (e) => {
+    const value = e.target.value;
+    setEmail(value);
+    validateEmail(value);
+  };
+
+  const handleEmailBlur = (e) => {
+    validateEmail(e.target.value);
   };
 
   const handleLogin = async (e) => {
@@ -51,11 +76,16 @@ function App() {
           <div style={styles.field}>
             <label>Email</label>
             <input
-              type="text"
+              type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              style={styles.input}
+              onChange={handleEmailChange}
+              onBlur={handleEmailBlur}
+              style={{
+                ...styles.input,
+                borderColor: emailError ? "#cc0000" : "#ccc",
+              }}
             />
+            {emailError && <p style={styles.errorMessage}>{emailError}</p>}
           </div>
 
           <div style={styles.field}>
@@ -150,6 +180,11 @@ const styles = {
     color: "#0066cc",
     cursor: "pointer",
     textDecoration: "underline",
+  },
+  errorMessage: {
+    color: "#cc0000",
+    fontSize: "0.85rem",
+    marginTop: "4px",
   },
 };
 

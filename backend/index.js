@@ -8,12 +8,19 @@ app.use(cors());
 // In-memory user storage (a simple array)
 const users = [];
 
+// Email validation regex pattern
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // SIGNUP
 app.post("/signup", (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
     return res.status(400).json({ message: "Email and password are required" });
+  }
+
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ message: "Invalid email format" });
   }
 
   const existingUser = users.find((u) => u.email === email);
