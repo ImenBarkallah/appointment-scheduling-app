@@ -7,11 +7,37 @@ function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   const resetForm = () => {
     setEmail("");
     setPassword("");
     setMessage("");
+    setEmailError("");
+  };
+
+  const validateEmail = (emailValue) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailValue) {
+      setEmailError("Email is required");
+      return false;
+    } else if (!emailRegex.test(emailValue)) {
+      setEmailError("Please enter a valid email address");
+      return false;
+    } else {
+      setEmailError("");
+      return true;
+    }
+  };
+
+  const handleEmailChange = (e) => {
+    const newEmail = e.target.value;
+    setEmail(newEmail);
+    if (newEmail) {
+      validateEmail(newEmail);
+    } else {
+      setEmailError("");
+    }
   };
 
   const handleLogin = async (e) => {
@@ -32,6 +58,10 @@ function App() {
     e.preventDefault();
     setMessage("");
 
+    if (!validateEmail(email)) {
+      return;
+    }
+
     const res = await fetch(`${API_URL}/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -51,11 +81,15 @@ function App() {
           <div style={styles.field}>
             <label>Email</label>
             <input
-              type="text"
+              type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              style={styles.input}
+              onChange={handleEmailChange}
+              style={{
+                ...styles.input,
+                borderColor: emailError ? "#dc3545" : "#ccc",
+              }}
             />
+            {emailError && <span style={styles.error}>{emailError}</span>}
           </div>
 
           <div style={styles.field}>
@@ -150,6 +184,11 @@ const styles = {
     color: "#0066cc",
     cursor: "pointer",
     textDecoration: "underline",
+  },
+  error: {
+    color: "#dc3545",
+    fontSize: "0.85rem",
+    marginTop: "2px",
   },
 };
 

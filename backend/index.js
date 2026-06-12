@@ -16,6 +16,11 @@ app.post("/signup", (req, res) => {
     return res.status(400).json({ message: "Email and password are required" });
   }
 
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ message: "Invalid email format" });
+  }
+
   const existingUser = users.find((u) => u.email === email);
   if (existingUser) {
     return res.status(400).json({ message: "User already exists" });
